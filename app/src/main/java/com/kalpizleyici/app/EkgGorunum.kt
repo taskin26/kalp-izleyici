@@ -24,7 +24,12 @@ class EkgGorunum(ctx: Context) : View(ctx) {
         override fun run() { invalidate(); if (gorunur) postDelayed(this, 50) }
     }
 
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); gorunur = true; post(yenile) }
+    override fun onWindowVisibilityChanged(v: Int) {
+        super.onWindowVisibilityChanged(v)
+        removeCallbacks(yenile)
+        gorunur = v == VISIBLE
+        if (gorunur) post(yenile)
+    }
     override fun onDetachedFromWindow() { gorunur = false; removeCallbacks(yenile); super.onDetachedFromWindow() }
 
     override fun onDraw(c: Canvas) {
@@ -86,7 +91,7 @@ class AtimGorunum(ctx: Context) : View(ctx) {
         if (a == null) { c.drawText("Ortalama atım hesaplanıyor…", ctx(12f), h / 2, yazi); return }
         val olc = EkgAnaliz.atimiOlc(a, fs, null)
         val r = ref
-        val ro = r?.let { EkgAnaliz.atimiOlc(it, fs, null) }
+        val ro = r?.takeIf { it.size == a.size }?.let { EkgAnaliz.atimiOlc(it, fs, null) }
         // dikey ölçek: R yüksekliği yüksekliğin %55'i
         val rg = maxOf(kotlin.math.abs(olc.rGenlik), 300.0).toFloat()
         val olcek = h * 0.55f / rg

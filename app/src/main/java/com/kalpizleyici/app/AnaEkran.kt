@@ -30,6 +30,7 @@ class AnaEkran : Activity() {
     private lateinit var refCubuk: ProgressBar
     private lateinit var baslatDugme: Button
     private val dinleyici: () -> Unit = { guncelle() }
+    private var sonAcilanAlarm = 0L
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -182,13 +183,15 @@ class AnaEkran : Activity() {
         atimGorunum.invalidate()
 
         val ri = Durum.referansIlerleme
-        refKart.visibility = if (ri != null || Durum.referansMesaji.startsWith("Referans")) android.view.View.VISIBLE else android.view.View.GONE
+        refKart.visibility = if (ri != null || Durum.referansMesaji.isNotBlank()) android.view.View.VISIBLE else android.view.View.GONE
         refYazi.text = Durum.referansMesaji
         refCubuk.progress = ((ri ?: 1.0) * 100).toInt()
         refCubuk.visibility = if (ri != null) android.view.View.VISIBLE else android.view.View.GONE
 
-        if (Durum.aktifAlarm != null && !isFinishing) {
-            // alarm sürüyorsa alarm ekranını öne getir
+        val alarm = Durum.aktifAlarm
+        if (alarm != null && alarm.zaman != sonAcilanAlarm && !isFinishing) {
+            // alarm sürüyorsa alarm ekranını (bu alarm için bir kez) öne getir
+            sonAcilanAlarm = alarm.zaman
             if (!AlarmEkrani.acik) ac(AlarmEkrani::class.java)
         }
     }

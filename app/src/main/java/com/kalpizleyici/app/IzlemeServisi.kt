@@ -104,7 +104,7 @@ class IzlemeServisi : Service(), SensorDinleyici {
                 kayit.olay("agri", null, "Göğüs ağrısı bildirildi", t, anlik())
             }
             REFERANS -> h.post { referansBaslat(intent?.getStringExtra(EK_REFERANS_ADI) ?: "Referans") }
-            REFERANS_IPTAL -> h.post { refAdi = null; Durum.referansIlerleme = null; Durum.bildir() }
+            REFERANS_IPTAL -> h.post { refAdi = null; Durum.referansIlerleme = null; Durum.referansMesaji = ""; Durum.bildir() }
             TEST_ALARM -> uyari.testAlarm()
             YENILE -> h.post { referanslar = ayarlar.referanslar; degerlendirici.esikler = ayarlar.esikler }
         }
@@ -266,6 +266,8 @@ class IzlemeServisi : Service(), SensorDinleyici {
         h.post {
             val simdi = System.currentTimeMillis()
             if (kanallar.size != kanalSayisi) bicimKur(fs, kanallar.size)
+            // veri bir süre kesildiyse (bağlantı koptu) atım sayacı baştan başlasın: yanlış "atım yok" alarmı olmasın
+            if (simdi - sonVeri > 3000) sonAtim = simdi
             sonVeri = simdi
             for ((k, a) in analizler.withIndex()) {
                 val dizi = kanallar.getOrNull(k) ?: continue
@@ -304,6 +306,7 @@ class IzlemeServisi : Service(), SensorDinleyici {
             if (Durum.temas != var_) {
                 Durum.temas = var_
                 temasYokBas = if (var_ == false) System.currentTimeMillis() else 0
+                if (var_ == true) sonAtim = System.currentTimeMillis()
                 Durum.bildir()
             }
         }
@@ -421,12 +424,18 @@ class IzlemeServisi : Service(), SensorDinleyici {
         Durum.bildir()
     }
 
+    private fun mesajiTemizle() {
+        val m = Durum.referansMesaji
+        ana.postDelayed({ if (Durum.referansMesaji == m && Durum.referansIlerleme == null) { Durum.referansMesaji = ""; Durum.bildir() } }, 20_000)
+    }
+
     private fun referansAdimi(olcumler: List<EkgAnaliz.AtimOlcumu?>, durus: Durus?, aktivite: Aktivite, o: EkgAnaliz.Ozet) {
         val t = System.currentTimeMillis()
         if (t - refBas > 4 * 60_000L) {
             refAdi = null
             Durum.referansIlerleme = null
             Durum.referansMesaji = "Referans kaydedilemedi: sinyal yeterince temiz değil. Elektrotları/bandı kontrol edip tekrar deneyin."
+            mesajiTemizle()
             Durum.bildir()
             return
         }
@@ -468,6 +477,7 @@ class IzlemeServisi : Service(), SensorDinleyici {
             refAdi = null
             Durum.referansIlerleme = null
             Durum.referansMesaji = "Referans kaydedildi: ${ref.ad}"
+            mesajiTemizle()
         }
         Durum.bildir()
     }

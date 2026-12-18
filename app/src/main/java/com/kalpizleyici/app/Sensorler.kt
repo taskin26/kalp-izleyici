@@ -408,7 +408,7 @@ class KalpSensoru(ctx: Context, adres: String, d: SensorDinleyici) : BleSensor(c
 
 /**
  * Donanım olmadan uygulamayı denemek için yapay EKG üretir (250 Hz).
- * stCokmesi() doğru olduğu sürece ST 1.8 mm çöker: alarmları ve SMS'i denemek için.
+ * stCokmesi() doğru olduğu sürece ST 2.5 mm çöker: alarmları ve SMS'i denemek için.
  */
 class DenemeSensoru(d: SensorDinleyici, private val stCokmesi: () -> Boolean) : Sensor(d) {
     override val kimlik = "DENEME"
@@ -442,7 +442,7 @@ class DenemeSensoru(d: SensorDinleyici, private val stCokmesi: () -> Boolean) : 
                 if (t >= sonrakiR) {
                     oncekiR = sonrakiR; oncekiSt = sonrakiSt
                     sonrakiR += 60.0 / 72 * (1 + 0.03 * (rnd.nextDouble() * 2 - 1))
-                    sonrakiSt = if (stCokmesi()) -180.0 else 0.0
+                    sonrakiSt = if (stCokmesi()) -250.0 else 0.0
                 }
                 val v = atim(t - oncekiR, oncekiSt) + atim(t - sonrakiR, sonrakiSt) +
                     80 * sin(2 * PI * 0.25 * t) + 12 * rnd.nextGaussian()

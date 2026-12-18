@@ -57,8 +57,8 @@ class SensorEkrani : Activity() {
             sec(Ayarlar.SensorTuru.DENEME, null, "Deneme modu")
         }
         denemeKap.onay("ST çökmesini başlat (alarm testi)", ayarlar.denemeStCokmesi) { ayarlar.denemeStCokmesi = it }
-        denemeKap.metin("Önce bunu kapalıyken referans kaydedin. Sonra açın: yaklaşık 1 dakika içinde \"Dikkat\", " +
-            "2 dakika içinde ACİL alarm çalar.", 13f, renk = Renk.SOLUK)
+        denemeKap.metin("Önce bunu kapalıyken referans kaydedin. Sonra açın: 1-2 dakika içinde ACİL alarm çalar ve " +
+            "geri sayım bitince kişilerinize gerçek SMS gider. Denemeden önce onlara haber verin.", 13f, renk = Renk.SOLUK)
 
         tarayici = k.dugme("Sensörü ara", Renk.MAVI) { if (taraniyor) taramaDurdur() else taramaBaslat() }
         k.metin("Sensör takılı ve açık olmalı. Polar H10 bandın elektrotları nemli ve göğsünüzde olunca uyanır.", 13f, renk = Renk.SOLUK)

@@ -16,7 +16,7 @@ Donanım gelmeden her şeyi deneyebilirsiniz:
 2. Ana ekranda **İzlemeyi başlat**. Yapay bir EKG akmaya başlar.
 3. **Referans** → **Yeni referans kaydet** → "Oturur / ayakta" → **Başla**. 1 dakika bekleyin.
 4. **Kişiler** → kendi numaranızı ekleyin → **Deneme SMS'i** ile SMS'in gittiğini görün.
-5. **Sensör** ekranında "ST çökmesini başlat"ı açın. Yaklaşık 1 dakikada **Dikkat**, 2 dakikada **ACİL** alarm çalar.
+5. **Sensör** ekranında "ST çökmesini başlat"ı açın. 1-2 dakika içinde **ACİL** alarm çalar.
    Geri sayım bitince kişilerinize gerçek SMS gider. Denemeden önce kişilerinize haber verin ya da yalnızca kendi
    numaranızı ekleyin. "İyiyim" ile kapatın, sonra ST çökmesini tekrar kapatın.
 6. **Ayarlar → Alarmı dene** düğmesi SMS göndermeden yalnızca alarm ekranını ve sesini dener.
