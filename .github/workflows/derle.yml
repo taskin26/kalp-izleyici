@@ -57,10 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Arduino CLI kur
-        run: |
-          curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | BINDIR=$HOME/bin sh
-          echo "$HOME/bin" >> $GITHUB_PATH
+      - uses: arduino/setup-arduino-cli@v2
       - name: ESP32 çekirdeği ve kütüphaneler
         run: |
           arduino-cli config init

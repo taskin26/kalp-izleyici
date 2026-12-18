@@ -108,7 +108,10 @@ class SensorEkrani : Activity() {
             return
         }
         try {
-            ad.bluetoothLeScanner.startScan(null, ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), geriCagri)
+            val tarama = ad.bluetoothLeScanner ?: run {
+                Toast.makeText(this, "Bluetooth taraması kullanılamıyor", Toast.LENGTH_LONG).show(); return
+            }
+            tarama.startScan(null, ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), geriCagri)
         } catch (e: SecurityException) {
             Izinler.iste(this); return
         }
