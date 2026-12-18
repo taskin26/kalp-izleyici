@@ -73,7 +73,13 @@ class KayitlarEkrani : Activity() {
         arka.post {
             val sonuc = runCatching { Rapor.olustur(this) }
             ana.post {
-                sonuc.onSuccess { paylas(it, "application/pdf") }
+                sonuc.onSuccess { f ->
+                    AlertDialog.Builder(this).setTitle("Rapor hazır")
+                        .setMessage("Raporu şimdi görüntüleyebilir ya da WhatsApp, e-posta, Drive ile paylaşabilirsiniz.")
+                        .setPositiveButton("Görüntüle") { _, _ -> goruntule(f) }
+                        .setNeutralButton("Paylaş") { _, _ -> paylas(f, "application/pdf") }
+                        .setNegativeButton("Kapat", null).show()
+                }
                     .onFailure { Toast.makeText(this, "Rapor oluşturulamadı: ${it.message}", Toast.LENGTH_LONG).show() }
             }
         }
@@ -92,6 +98,15 @@ class KayitlarEkrani : Activity() {
                 }
             }
         }.show()
+    }
+
+    private fun goruntule(f: File) {
+        val i = Intent(Intent.ACTION_VIEW).setDataAndType(DosyaSaglayici.uri(this, f), "application/pdf")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        try { startActivity(i) } catch (_: Exception) {
+            Toast.makeText(this, "Telefonda PDF açan uygulama bulunamadı, paylaş menüsü açılıyor.", Toast.LENGTH_LONG).show()
+            paylas(f, "application/pdf")
+        }
     }
 
     private fun paylas(f: File, tip: String) {
