@@ -26,7 +26,7 @@ object Rapor {
     private val yazi = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 10f; color = Color.BLACK }
     private val soluk = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 8.5f; color = Color.DKGRAY }
     private val cizgi = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 1f; style = Paint.Style.STROKE; color = Color.BLACK }
-    private val ince = Paint().apply { strokeWidth = 0.4f; color = Color.LTGRAY }
+    private val ince = Paint().apply { strokeWidth = 0.4f; color = Color.LTGRAY; style = Paint.Style.STROKE }
 
     private class Satir(val t: Long, val nabiz: Double?, val sapma: Double?)
 
@@ -79,14 +79,16 @@ object Rapor {
         ozet.forEach { c.drawText("• $it", K + 4, y, yazi); y += 14 }
         y += 10
 
+        val ilkVeri = satirlar.firstOrNull()?.t ?: bas
+        val gBas = maxOf(bas, minOf(ilkVeri, simdi - 3_600_000L))
         val agriZamanlari = olaylar.filter { it.optString("tur") == "agri" }.map { it.optLong("zaman") }
         c.drawText("Nabız (atım/dk)", K, y, alt); y += 6
-        grafik(c, K, y, G - 2 * K, 150f, bas, simdi, satirlar.map { it.t to it.nabiz }, 30.0, 180.0,
+        grafik(c, K, y, G - 2 * K, 150f, gBas, simdi, satirlar.map { it.t to it.nabiz }, 30.0, 180.0,
             listOf(e.nabizDusuk.toDouble(), e.nabizYuksek.toDouble()), agriZamanlari, sf, "")
         y += 175
         c.drawText("ST sapması (mm, referansa göre; eksi = çökme)", K, y, alt); y += 6
         val stMax = max(3.0, (sapmalar.maxOfOrNull { kotlin.math.abs(it) } ?: 0.0) / 100 + 0.5)
-        grafik(c, K, y, G - 2 * K, 150f, bas, simdi, satirlar.map { it.t to it.sapma?.div(100) }, -stMax, stMax,
+        grafik(c, K, y, G - 2 * K, 150f, gBas, simdi, satirlar.map { it.t to it.sapma?.div(100) }, -stMax, stMax,
             listOf(-e.stTuruncu / 100, 0.0, e.stTuruncu / 100), agriZamanlari, sf, "")
         y += 175
         c.drawText("Kırmızı çizgi: ağrı bildirimi.  Kesikli çizgiler: uyarı eşikleri.", K, y, soluk)
@@ -202,8 +204,8 @@ object Rapor {
         val kesik = Paint(ince).apply { pathEffect = DashPathEffect(floatArrayOf(4f, 3f), 0f); color = Color.GRAY; strokeWidth = 0.7f }
         fun py(v: Double) = (y + h - (v - min) / (max - min) * h).toFloat().coerceIn(y, y + h)
         fun px(t: Long) = x + (t - t0).toFloat() / (t1 - t0) * w
-        for (s in 0..24 step 3) {
-            val t = t0 + s * 3_600_000L
+        for (s in 0..8) {
+            val t = t0 + (t1 - t0) * s / 8
             c.drawLine(px(t), y, px(t), y + h, ince)
             c.drawText(sf.format(Date(t)), px(t) - 12, y + h + 11, soluk)
         }
@@ -211,7 +213,7 @@ object Rapor {
         c.drawText("%.0f$birim".format(max), x - 24, y + 8, soluk)
         c.drawText("%.0f$birim".format(min), x - 24, y + h, soluk)
         val kirmizi = Paint().apply { color = Color.rgb(198, 40, 40); strokeWidth = 1.2f }
-        isaretler.forEach { c.drawLine(px(it), y, px(it), y + h, kirmizi) }
+        isaretler.filter { it in t0..t1 }.forEach { c.drawLine(px(it), y, px(it), y + h, kirmizi) }
         val yol = Path()
         var acik = false
         var onceki = 0L
